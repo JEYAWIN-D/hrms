@@ -1,0 +1,29 @@
+# Node & Package Managers
+node_modules/
+.pnpm-store/
+dist/
+build/
+.turbo/
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Database & Storage
+*.sqlite
+*.sqlite-journal
+/database/storage/
+uploads/
+
+# OS files
+.DS_Store
+Thumbs.db
