@@ -1,0 +1,40 @@
+name: DASA HRMS Database CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'dasa-hrms-database/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dasa-hrms-database/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        working-directory: dasa-hrms-database
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate Prisma Schema
+        working-directory: dasa-hrms-database
+        run: pnpm prisma validate
+
+      - name: Generate Prisma Client
+        working-directory: dasa-hrms-database
+        run: pnpm run generate
+
+      - name: TypeScript Build Check
+        working-directory: dasa-hrms-database
+        run: pnpm run build

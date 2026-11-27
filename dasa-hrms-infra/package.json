@@ -1,0 +1,13 @@
+{
+  "name": "@dasa/hrms-infra",
+  "version": "1.0.0",
+  "description": "Infrastructure orchestration, Docker Compose, Nginx reverse proxy, CI/CD templates and k6 load tests for DASA TECH HRMS",
+  "private": true,
+  "scripts": {
+    "up": "docker compose up -d",
+    "down": "docker compose down",
+    "logs": "docker compose logs -f",
+    "k6:smoke": "k6 run k6/k6-smoke.js",
+    "k6:load": "k6 run k6/k6-load.js"
+  }
+}

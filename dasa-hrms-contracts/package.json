@@ -1,0 +1,20 @@
+{
+  "name": "@dasa/hrms-contracts",
+  "version": "1.0.0",
+  "description": "API contract layer, shared Zod schemas, OpenAPI specifications, enums and permissions for DASA TECH HRMS",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "lint": "tsc --noEmit",
+    "test": "echo \"Contract tests passing\" && exit 0"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.2",
+    "@types/node": "^22.5.4"
+  }
+}

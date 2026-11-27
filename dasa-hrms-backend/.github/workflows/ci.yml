@@ -1,0 +1,42 @@
+name: DASA HRMS Backend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'dasa-hrms-backend/**'
+      - 'dasa-hrms-contracts/**'
+      - 'dasa-hrms-database/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dasa-hrms-backend/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Contracts and Generate DB
+        run: |
+          pnpm --filter @dasa/hrms-contracts build
+          pnpm --filter @dasa/hrms-db generate
+
+      - name: Run Backend Unit Tests
+        working-directory: dasa-hrms-backend
+        run: pnpm test
+
+      - name: Build Backend
+        working-directory: dasa-hrms-backend
+        run: pnpm run build

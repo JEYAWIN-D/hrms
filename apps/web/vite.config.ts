@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      '@dasa/hrms-contracts': path.resolve(__dirname, '../../dasa-hrms-contracts/src/index.ts'),
     },
   },
   server: {

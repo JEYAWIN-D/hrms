@@ -17,6 +17,11 @@ import {
   ChevronRight,
   Briefcase,
   Compass,
+  FileSpreadsheet,
+  HelpCircle,
+  UploadCloud,
+  Workflow,
+  Wand2,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -30,6 +35,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
     workforce: true,
     finance: true,
     talent: false,
+    admin: true,
   });
 
   const toggleGroup = (key: string) => {
@@ -92,6 +98,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
                 <Users className="w-4 h-4" />
                 <span>Employee Directory</span>
               </NavLink>
+              <NavLink to="/bulk/operations" className={navLinkClass} onClick={onMobileClose}>
+                <UploadCloud className="w-4 h-4" />
+                <span>Bulk Import & Batch</span>
+              </NavLink>
             </div>
           )}
         </div>
@@ -118,6 +128,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
               <NavLink to="/leave" className={navLinkClass} onClick={onMobileClose}>
                 <CalendarDays className="w-4 h-4" />
                 <span>Leave & Absences</span>
+              </NavLink>
+              <NavLink to="/workflow/approvals" className={navLinkClass} onClick={onMobileClose}>
+                <ShieldCheck className="w-4 h-4" />
+                <span>Approval Inbox</span>
               </NavLink>
               <NavLink to="/ess" className={navLinkClass} onClick={onMobileClose}>
                 <Users className="w-4 h-4" />
@@ -158,17 +172,29 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
           )}
         </div>
 
-        {/* Group: Talent & Intelligence */}
+        {/* Group: Reports & Intelligence */}
         <div className="space-y-1">
           <button
             onClick={() => toggleGroup('talent')}
             className="flex items-center justify-between w-full px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-600"
           >
-            <span>Talent & Governance</span>
+            <span>Reports & BI Center</span>
             {openGroups['talent'] ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
           {openGroups['talent'] && (
             <div className="space-y-0.5 mt-1">
+              <NavLink to="/reports" className={navLinkClass} onClick={onMobileClose}>
+                <BarChart3 className="w-4 h-4" />
+                <span>Standard Registers</span>
+              </NavLink>
+              <NavLink to="/reports/builder" className={navLinkClass} onClick={onMobileClose}>
+                <FileSpreadsheet className="w-4 h-4" />
+                <span>Custom Report Builder</span>
+              </NavLink>
+              <NavLink to="/reports/schedules" className={navLinkClass} onClick={onMobileClose}>
+                <Clock className="w-4 h-4" />
+                <span>Scheduled Reports</span>
+              </NavLink>
               <NavLink to="/performance" className={navLinkClass} onClick={onMobileClose}>
                 <Sparkles className="w-4 h-4" />
                 <span>Performance & OKRs</span>
@@ -177,13 +203,36 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
                 <GraduationCap className="w-4 h-4" />
                 <span>Skill Matrix & Training</span>
               </NavLink>
-              <NavLink to="/reports" className={navLinkClass} onClick={onMobileClose}>
-                <BarChart3 className="w-4 h-4" />
-                <span>Enterprise Analytics</span>
+            </div>
+          )}
+        </div>
+
+        {/* Group: Administration & Governance */}
+        <div className="space-y-1">
+          <button
+            onClick={() => toggleGroup('admin')}
+            className="flex items-center justify-between w-full px-2 py-1 text-[11px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-600"
+          >
+            <span>System Administration</span>
+            {openGroups['admin'] ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+          </button>
+          {openGroups['admin'] && (
+            <div className="space-y-0.5 mt-1">
+              <NavLink to="/workflow/builder" className={navLinkClass} onClick={onMobileClose}>
+                <Workflow className="w-4 h-4" />
+                <span>Workflow Builder</span>
               </NavLink>
               <NavLink to="/settings" className={navLinkClass} onClick={onMobileClose}>
                 <Settings className="w-4 h-4" />
-                <span>System Administration</span>
+                <span>Configuration Centre</span>
+              </NavLink>
+              <NavLink to="/setup/wizard" className={navLinkClass} onClick={onMobileClose}>
+                <Wand2 className="w-4 h-4" />
+                <span>16-Step Setup Wizard</span>
+              </NavLink>
+              <NavLink to="/help" className={navLinkClass} onClick={onMobileClose}>
+                <HelpCircle className="w-4 h-4" />
+                <span>Help & User Guides</span>
               </NavLink>
             </div>
           )}
@@ -200,10 +249,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isMobileOpen, onMobileClose })
 
   return (
     <>
-      {/* Desktop Persistent Sidebar */}
       <aside className="hidden lg:block h-screen sticky top-0">{navContent}</aside>
-
-      {/* Mobile Drawer */}
       {isMobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onMobileClose} />

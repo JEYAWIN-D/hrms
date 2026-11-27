@@ -1,0 +1,19 @@
+name: DASA HRMS Infra CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'dasa-hrms-infra/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dasa-hrms-infra/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose Config
+        run: docker compose -f dasa-hrms-infra/docker-compose.yml config

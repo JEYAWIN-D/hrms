@@ -17,7 +17,8 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["src/*"],
+      "@dasa/hrms-contracts": ["../../dasa-hrms-contracts/src/index.ts"]
     }
   },
   "include": ["src"]

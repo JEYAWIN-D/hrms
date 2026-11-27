@@ -1,0 +1,26 @@
+# Multi-stage production build for NestJS API
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+RUN npm install -g pnpm@9
+
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+COPY dasa-hrms-contracts/ ./dasa-hrms-contracts/
+COPY dasa-hrms-database/ ./dasa-hrms-database/
+COPY dasa-hrms-backend/ ./dasa-hrms-backend/
+
+RUN pnpm install --frozen-lockfile
+RUN pnpm --filter @dasa/hrms-contracts build
+RUN pnpm --filter @dasa/hrms-db generate
+RUN pnpm --filter @dasa/hrms-backend build
+
+FROM node:20-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY --from=builder /app/dasa-hrms-backend/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dasa-hrms-backend/package.json ./
+
+EXPOSE 4000
+CMD ["node", "dist/main.js"]

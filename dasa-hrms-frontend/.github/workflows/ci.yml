@@ -1,0 +1,35 @@
+name: DASA HRMS Frontend CI
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'dasa-hrms-frontend/**'
+      - 'dasa-hrms-contracts/**'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dasa-hrms-frontend/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v3
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Contracts
+        run: pnpm --filter @dasa/hrms-contracts build
+
+      - name: Build Frontend
+        working-directory: dasa-hrms-frontend
+        run: pnpm run build

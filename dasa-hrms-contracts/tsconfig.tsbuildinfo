@@ -1,0 +1,1 @@
+{"root":["./src/api.ts","./src/auth.ts","./src/enums.ts","./src/index.ts","./src/permissions.ts","./src/roles.ts","./src/client/index.ts","./src/schemas/index.ts"],"version":"5.9.3"}
