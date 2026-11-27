@@ -5,6 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { StatCard } from '../../components/ui/StatCard';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
 import {
   Banknote,
   Lock,
@@ -65,133 +66,7 @@ export const PayrollProcessingPage: React.FC = () => {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  const [payrollEmployees, setPayrollEmployees] = useState<PayrollEmployeeRecord[]>([
-    {
-      id: 'pr-1',
-      empId: 'EMP-2026-001',
-      name: 'Ananya Sharma',
-      designation: 'Principal Architect',
-      department: 'Software Engineering & AI',
-      bankName: 'HDFC Bank Ltd',
-      accountNumber: '•••• •••• 9812',
-      ifsc: 'HDFC0001234',
-      pan: 'ABCDE1234F',
-      uan: '100988776655',
-      workDays: 30,
-      lopDays: 0,
-      basic: 160416,
-      hra: 80208,
-      special: 80209,
-      bonus: 0,
-      gross: 320833,
-      epf: 1800,
-      esic: 0,
-      pt: 200,
-      tds: 42500,
-      totalDeductions: 44500,
-      netPay: 276333,
-    },
-    {
-      id: 'pr-2',
-      empId: 'EMP-2026-002',
-      name: 'Vikramaditya Rathore',
-      designation: 'Production Line Lead',
-      department: 'Manufacturing & Operations',
-      bankName: 'State Bank of India',
-      accountNumber: '•••• •••• 4421',
-      ifsc: 'SBIN0004567',
-      pan: 'BKPRT4455E',
-      uan: '100988112233',
-      workDays: 30,
-      lopDays: 0,
-      basic: 45000,
-      hra: 22500,
-      special: 22500,
-      bonus: 0,
-      gross: 90000,
-      epf: 1800,
-      esic: 0,
-      pt: 200,
-      tds: 5200,
-      totalDeductions: 7200,
-      netPay: 82800,
-    },
-    {
-      id: 'pr-3',
-      empId: 'EMP-2026-003',
-      name: 'Priya Sundaram',
-      designation: 'Account Director',
-      department: 'Global Enterprise Sales',
-      bankName: 'ICICI Bank Ltd',
-      accountNumber: '•••• •••• 7734',
-      ifsc: 'ICIC0000981',
-      pan: 'CPSUN8899K',
-      uan: '100988443322',
-      workDays: 28,
-      lopDays: 2,
-      basic: 93333,
-      hra: 46666,
-      special: 46667,
-      bonus: 0,
-      gross: 186666,
-      epf: 1800,
-      esic: 0,
-      pt: 200,
-      tds: 18400,
-      totalDeductions: 20400,
-      netPay: 166266,
-    },
-    {
-      id: 'pr-4',
-      empId: 'EMP-2026-004',
-      name: 'Rahul Nambiar',
-      designation: 'Lead SDET',
-      department: 'Quality Assurance & ISO Compliance',
-      bankName: 'Axis Bank Ltd',
-      accountNumber: '•••• •••• 3319',
-      ifsc: 'UTIB0002100',
-      pan: 'DLPRN9922M',
-      uan: '100988998877',
-      workDays: 30,
-      lopDays: 0,
-      basic: 70000,
-      hra: 35000,
-      special: 35000,
-      bonus: 0,
-      gross: 140000,
-      epf: 1800,
-      esic: 0,
-      pt: 200,
-      tds: 12000,
-      totalDeductions: 14000,
-      netPay: 126000,
-    },
-    {
-      id: 'pr-5',
-      empId: 'EMP-2026-005',
-      name: 'Deepak Choudhary',
-      designation: 'Payroll Specialist',
-      department: 'Human Capital & Governance',
-      bankName: 'Kotak Mahindra Bank',
-      accountNumber: '•••• •••• 6652',
-      ifsc: 'KKBK0001199',
-      pan: 'FRKDC3311A',
-      uan: '100988665544',
-      workDays: 30,
-      lopDays: 0,
-      basic: 37500,
-      hra: 18750,
-      special: 18750,
-      bonus: 0,
-      gross: 75000,
-      epf: 1800,
-      esic: 0,
-      pt: 200,
-      tds: 3500,
-      totalDeductions: 5500,
-      netPay: 69500,
-    },
-  ]);
+  const [payrollEmployees, setPayrollEmployees] = useState<PayrollEmployeeRecord[]>([]);
 
   // Aggregates
   const totalGross = payrollEmployees.reduce((acc, curr) => acc + curr.gross, 0);
@@ -466,56 +341,68 @@ export const PayrollProcessingPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
-              {payrollEmployees.map((emp) => (
-                <tr
-                  key={emp.id}
-                  onClick={() => handleOpenPayslip(emp)}
-                  className="hover:bg-slate-50 dark:hover:bg-slate-850/50 cursor-pointer transition"
-                >
-                  <td className="py-3.5 px-4">
-                    <p className="font-semibold text-slate-900 dark:text-slate-100 hover:text-primary-600">
-                      {emp.name}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-400">
-                      {emp.empId} • {emp.designation}
-                    </p>
-                  </td>
-                  <td className="py-3.5 px-4 font-mono font-medium text-slate-700 dark:text-slate-300">
-                    {emp.workDays}d /{' '}
-                    {emp.lopDays > 0 ? (
-                      <span className="text-rose-600 font-bold">{emp.lopDays} LOP</span>
-                    ) : (
-                      '0 LOP'
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono">₹ {emp.basic.toLocaleString('en-IN')}</td>
-                  <td className="py-3.5 px-4 font-mono">₹ {emp.hra.toLocaleString('en-IN')}</td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-slate-100">
-                    ₹ {emp.gross.toLocaleString('en-IN')}
-                    {emp.bonus > 0 && (
-                      <span className="block text-[10px] text-emerald-600 font-semibold">
-                        +₹{emp.bonus.toLocaleString('en-IN')} adj.
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono text-rose-600">
-                    -₹ {emp.totalDeductions.toLocaleString('en-IN')}
-                  </td>
-                  <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-right text-sm">
-                    ₹ {emp.netPay.toLocaleString('en-IN')}
-                  </td>
-                  <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={() => handleOpenPayslip(emp)}
-                      className="px-2 py-1 text-[11px] font-bold text-primary-600 bg-primary-50 dark:bg-primary-950/40 rounded hover:bg-primary-100 transition inline-flex items-center gap-1"
-                    >
-                      <Eye className="w-3 h-3" />
-                      Voucher
-                    </button>
+              {payrollEmployees.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center">
+                    <EmptyState
+                      icon={Banknote}
+                      title="No Payroll Records in Database"
+                      description="No employee salary vouchers found for this cycle. Onboard workforce members to run monthly compensation calculations."
+                    />
                   </td>
                 </tr>
-              ))}
+              ) : (
+                payrollEmployees.map((emp) => (
+                  <tr
+                    key={emp.id}
+                    onClick={() => handleOpenPayslip(emp)}
+                    className="hover:bg-slate-50 dark:hover:bg-slate-850/50 cursor-pointer transition"
+                  >
+                    <td className="py-3.5 px-4">
+                      <p className="font-semibold text-slate-900 dark:text-slate-100 hover:text-primary-600">
+                        {emp.name}
+                      </p>
+                      <p className="font-mono text-[11px] text-slate-400">
+                        {emp.empId} • {emp.designation}
+                      </p>
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-medium text-slate-700 dark:text-slate-300">
+                      {emp.workDays}d /{' '}
+                      {emp.lopDays > 0 ? (
+                        <span className="text-rose-600 font-bold">{emp.lopDays} LOP</span>
+                      ) : (
+                        '0 LOP'
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono">₹ {emp.basic.toLocaleString('en-IN')}</td>
+                    <td className="py-3.5 px-4 font-mono">₹ {emp.hra.toLocaleString('en-IN')}</td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-slate-100">
+                      ₹ {emp.gross.toLocaleString('en-IN')}
+                      {emp.bonus > 0 && (
+                        <span className="block text-[10px] text-emerald-600 font-semibold">
+                          +₹{emp.bonus.toLocaleString('en-IN')} adj.
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono text-rose-600">
+                      -₹ {emp.totalDeductions.toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-3.5 px-4 font-mono font-bold text-emerald-600 text-right text-sm">
+                      ₹ {emp.netPay.toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenPayslip(emp)}
+                        className="px-2 py-1 text-[11px] font-bold text-primary-600 bg-primary-50 dark:bg-primary-950/40 rounded hover:bg-primary-100 transition inline-flex items-center gap-1"
+                      >
+                        <Eye className="w-3 h-3" />
+                        Voucher
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -11,6 +11,7 @@
     "test:e2e": "turbo run test:e2e",
     "db:generate": "prisma generate --schema=database/prisma/schema.prisma",
     "db:seed": "ts-node database/prisma/seed/seed.ts",
+    "db:clean": "tsx dasa-hrms-database/prisma/seed/clean.ts",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\""
   },
   "devDependencies": {

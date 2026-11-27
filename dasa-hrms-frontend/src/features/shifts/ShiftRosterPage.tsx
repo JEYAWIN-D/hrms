@@ -4,7 +4,9 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { Input } from '../../components/ui/Input';
+import { useEntityStorage } from '../../lib/storage';
 import {
   CalendarDays,
   Plus,
@@ -40,72 +42,12 @@ export interface ShiftItem {
 }
 
 export const ShiftRosterPage: React.FC = () => {
-  const [shifts, setShifts] = useState<ShiftItem[]>([
-    {
-      id: 'sh-1',
-      code: 'GEN-01',
-      name: 'General Corporate Shift',
-      timing: '09:00 - 18:00',
-      startTime: '09:00',
-      endTime: '18:00',
-      breakMin: 60,
-      graceMin: 15,
-      isNight: false,
-      nightAllowance: false,
-      allocatedEmployees: 260,
-      workDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-      minFullDayHours: 8.0,
-      minHalfDayHours: 4.5,
-    },
-    {
-      id: 'sh-2',
-      code: 'PROD-A',
-      name: 'Manufacturing Morning Shift (Line 1 & 2)',
-      timing: '06:00 - 14:30',
-      startTime: '06:00',
-      endTime: '14:30',
-      breakMin: 30,
-      graceMin: 10,
-      isNight: false,
-      nightAllowance: false,
-      allocatedEmployees: 55,
-      workDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-      minFullDayHours: 8.0,
-      minHalfDayHours: 4.0,
-    },
-    {
-      id: 'sh-3',
-      code: 'PROD-B',
-      name: 'Manufacturing Evening Shift (Line 1 & 2)',
-      timing: '14:30 - 23:00',
-      startTime: '14:30',
-      endTime: '23:00',
-      breakMin: 30,
-      graceMin: 10,
-      isNight: false,
-      nightAllowance: true,
-      allocatedEmployees: 40,
-      workDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-      minFullDayHours: 8.0,
-      minHalfDayHours: 4.0,
-    },
-    {
-      id: 'sh-4',
-      code: 'GRAVE-NIGHT',
-      name: 'Continuous Operations Graveyard Shift',
-      timing: '23:00 - 07:00',
-      startTime: '23:00',
-      endTime: '07:00',
-      breakMin: 45,
-      graceMin: 15,
-      isNight: true,
-      nightAllowance: true,
-      allocatedEmployees: 20,
-      workDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-      minFullDayHours: 7.5,
-      minHalfDayHours: 4.0,
-    },
-  ]);
+  const {
+    items: shifts,
+    add: addShift,
+    update: updateShift,
+    remove: removeShift,
+  } = useEntityStorage<ShiftItem>('shifts');
 
   // Toast feedback
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -179,7 +121,7 @@ export const ShiftRosterPage: React.FC = () => {
     setIsShiftModalOpen(true);
   };
 
-  const handleSaveShift = (e: React.FormEvent) => {
+  const handleSaveShift = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!shiftForm.name.trim() || !shiftForm.code.trim()) {
       alert('Please fill in Shift Name and Shift Code.');
@@ -189,27 +131,20 @@ export const ShiftRosterPage: React.FC = () => {
     const timingStr = `${shiftForm.startTime} - ${shiftForm.endTime}`;
 
     if (editingShiftId) {
-      setShifts((prev) =>
-        prev.map((s) =>
-          s.id === editingShiftId
-            ? {
-                ...s,
-                name: shiftForm.name,
-                code: shiftForm.code.toUpperCase(),
-                timing: timingStr,
-                startTime: shiftForm.startTime,
-                endTime: shiftForm.endTime,
-                breakMin: Number(shiftForm.breakMin),
-                graceMin: Number(shiftForm.graceMin),
-                isNight: shiftForm.isNight,
-                nightAllowance: shiftForm.nightAllowance,
-                workDays: shiftForm.workDays,
-                minFullDayHours: Number(shiftForm.minFullDayHours),
-                minHalfDayHours: Number(shiftForm.minHalfDayHours),
-              }
-            : s
-        )
-      );
+      await updateShift(editingShiftId, {
+        name: shiftForm.name,
+        code: shiftForm.code.toUpperCase(),
+        timing: timingStr,
+        startTime: shiftForm.startTime,
+        endTime: shiftForm.endTime,
+        breakMin: Number(shiftForm.breakMin),
+        graceMin: Number(shiftForm.graceMin),
+        isNight: shiftForm.isNight,
+        nightAllowance: shiftForm.nightAllowance,
+        workDays: shiftForm.workDays,
+        minFullDayHours: Number(shiftForm.minFullDayHours),
+        minHalfDayHours: Number(shiftForm.minHalfDayHours),
+      });
       showToast(`Shift "${shiftForm.name}" updated successfully.`);
     } else {
       const newShift: ShiftItem = {
@@ -228,15 +163,15 @@ export const ShiftRosterPage: React.FC = () => {
         minFullDayHours: Number(shiftForm.minFullDayHours),
         minHalfDayHours: Number(shiftForm.minHalfDayHours),
       };
-      setShifts((prev) => [newShift, ...prev]);
+      await addShift(newShift);
       showToast(`Shift "${newShift.name}" created and added to master register.`);
     }
     setIsShiftModalOpen(false);
   };
 
-  const handleDeleteShift = (id: string, name: string) => {
+  const handleDeleteShift = async (id: string, name: string) => {
     if (confirm(`Are you sure you want to delete shift definition "${name}"? Active allocations will need reassignment.`)) {
-      setShifts((prev) => prev.filter((s) => s.id !== id));
+      await removeShift(id);
       showToast(`Shift "${name}" removed.`);
     }
   };
@@ -246,19 +181,15 @@ export const ShiftRosterPage: React.FC = () => {
     setIsRosterModalOpen(true);
   };
 
-  const handleSaveRoster = (e: React.FormEvent) => {
+  const handleSaveRoster = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedShiftForRoster) return;
 
     // Increment allocation count for demo realism
     const addedCount = rosterForm.targetType === 'DEPARTMENT' ? 24 : 1;
-    setShifts((prev) =>
-      prev.map((s) =>
-        s.id === selectedShiftForRoster.id
-          ? { ...s, allocatedEmployees: s.allocatedEmployees + addedCount }
-          : s
-      )
-    );
+    await updateShift(selectedShiftForRoster.id, {
+      allocatedEmployees: (selectedShiftForRoster.allocatedEmployees || 0) + addedCount,
+    });
 
     setIsRosterModalOpen(false);
     showToast(
@@ -346,90 +277,100 @@ export const ShiftRosterPage: React.FC = () => {
       </div>
 
       {/* Shifts Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-        {shifts.map((shift) => (
-          <Card key={shift.id} className="relative group border border-slate-200 dark:border-slate-800">
-            <div className="flex items-start justify-between mb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{shift.name}</h3>
-                <span className="font-mono text-xs text-slate-500 uppercase font-semibold">{shift.code}</span>
+      {shifts.length === 0 ? (
+        <EmptyState
+          icon={Clock}
+          title="No Work Shifts Configured"
+          description="The shift master database is clean and empty. Define standard day, rotational, or night shifts."
+          actionLabel="+ Add Shift Definition"
+          onAction={handleOpenAddShift}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          {shifts.map((shift) => (
+            <Card key={shift.id} className="relative group border border-slate-200 dark:border-slate-800">
+              <div className="flex items-start justify-between mb-3">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{shift.name}</h3>
+                  <span className="font-mono text-xs text-slate-500 uppercase font-semibold">{shift.code}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Badge variant={shift.isNight ? 'warning' : 'neutral'}>
+                    {shift.isNight ? 'Overnight Shift' : 'Day Shift'}
+                  </Badge>
+                  {shift.nightAllowance && (
+                    <Badge variant="success">Night Allowance</Badge>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Badge variant={shift.isNight ? 'warning' : 'neutral'}>
-                  {shift.isNight ? 'Overnight Shift' : 'Day Shift'}
-                </Badge>
-                {shift.nightAllowance && (
-                  <Badge variant="success">Night Allowance</Badge>
-                )}
-              </div>
-            </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between my-3 text-xs">
-              <div className="flex items-center gap-2 font-mono font-bold text-slate-800 dark:text-slate-200">
-                <Clock className="w-4 h-4 text-primary-600" />
-                {shift.timing}
+              <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between my-3 text-xs">
+                <div className="flex items-center gap-2 font-mono font-bold text-slate-800 dark:text-slate-200">
+                  <Clock className="w-4 h-4 text-primary-600" />
+                  {shift.timing}
+                </div>
+                <span className="text-slate-500 font-medium">
+                  Break: {shift.breakMin}m • Grace: {shift.graceMin}m
+                </span>
               </div>
-              <span className="text-slate-500 font-medium">
-                Break: {shift.breakMin}m • Grace: {shift.graceMin}m
-              </span>
-            </div>
 
-            {/* Working days pill list */}
-            <div className="flex items-center gap-1.5 mb-3 flex-wrap">
-              <span className="text-[11px] text-slate-400 font-medium mr-1">Working Days:</span>
-              {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
-                const isActive = shift.workDays.includes(day);
-                return (
-                  <span
-                    key={day}
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                      isActive
-                        ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
-                        : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600'
-                    }`}
+              {/* Working days pill list */}
+              <div className="flex items-center gap-1.5 mb-3 flex-wrap">
+                <span className="text-[11px] text-slate-400 font-medium mr-1">Working Days:</span>
+                {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => {
+                  const isActive = shift.workDays.includes(day);
+                  return (
+                    <span
+                      key={day}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                        isActive
+                          ? 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'
+                          : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600'
+                      }`}
+                    >
+                      {day}
+                    </span>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100 dark:border-slate-800">
+                <span className="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-primary-500" />
+                  <strong className="text-slate-900 dark:text-slate-100">{shift.allocatedEmployees}</strong> Active Staff
+                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditShift(shift)}
+                    className="p-1.5 text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition"
+                    title="Edit Shift"
                   >
-                    {day}
-                  </span>
-                );
-              })}
-            </div>
-
-            <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-100 dark:border-slate-800">
-              <span className="text-slate-600 dark:text-slate-400 font-medium flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-primary-500" />
-                <strong className="text-slate-900 dark:text-slate-100">{shift.allocatedEmployees}</strong> Active Staff
-              </span>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleOpenEditShift(shift)}
-                  className="p-1.5 text-slate-500 hover:text-primary-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded transition"
-                  title="Edit Shift"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteShift(shift.id, shift.name)}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded transition"
-                  title="Delete Shift"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-xs py-1"
-                  onClick={() => handleOpenAssignRoster(shift)}
-                >
-                  Assign Roster
-                </Button>
+                    <Edit2 className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteShift(shift.id, shift.name)}
+                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded transition"
+                    title="Delete Shift"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs py-1"
+                    onClick={() => handleOpenAssignRoster(shift)}
+                  >
+                    Assign Roster
+                  </Button>
+                </div>
               </div>
-            </div>
-          </Card>
-        ))}
-      </div>
+            </Card>
+          ))}
+        </div>
+      )}
 
       {/* CREATE / EDIT SHIFT MODAL */}
       <Modal

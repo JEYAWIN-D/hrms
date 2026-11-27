@@ -4,8 +4,10 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { EmployeeCreateModal } from './EmployeeCreateModal';
 import { useNavigate } from 'react-router-dom';
+import { useEntityStorage } from '../../lib/storage';
 import {
   UserPlus,
   Search,
@@ -83,154 +85,12 @@ export const EmployeeListPage: React.FC = () => {
     setTimeout(() => setSuccessToast(null), 3500);
   };
 
-  const [employees, setEmployees] = useState<EmployeeDirectoryItem[]>([
-    {
-      id: 'emp-101',
-      employeeNumber: 'EMP-2026-001',
-      firstName: 'Ananya',
-      lastName: 'Sharma',
-      email: 'ananya.sharma@dasatech.com',
-      phone: '+91 98450 11001',
-      department: 'Software Engineering & AI',
-      designation: 'Principal Architect',
-      branch: 'Bangalore HQ',
-      reportingManager: 'Karthik Subramanian',
-      employmentType: 'PERMANENT',
-      joiningDate: '2023-04-15',
-      status: 'CONFIRMED' as EmploymentStatus,
-      avatarInitials: 'AS',
-      dateOfBirth: '1992-06-18',
-      gender: 'FEMALE',
-      maritalStatus: 'MARRIED',
-      bloodGroup: 'O_POSITIVE',
-      currentAddress: 'Flat 402, Prestige Palms, Outer Ring Road, Bangalore - 560103',
-      permanentAddress: 'Flat 402, Prestige Palms, Outer Ring Road, Bangalore - 560103',
-      emergencyContactName: 'Deepak Sharma (Spouse)',
-      emergencyContactPhone: '+91 98450 99001',
-      pan: 'ABCDE1234F',
-      aadhaar: 'XXXX-XXXX-4512',
-      uan: '101099887711',
-      bankName: 'HDFC Bank Ltd',
-      accountNumber: '409988220001',
-      ifscCode: 'HDFC0001234',
-    },
-    {
-      id: 'emp-102',
-      employeeNumber: 'EMP-2026-002',
-      firstName: 'Vikramaditya',
-      lastName: 'Rathore',
-      email: 'vikram.rathore@dasatech.com',
-      phone: '+91 94440 22002',
-      department: 'Manufacturing & Operations',
-      designation: 'Production Line Lead',
-      branch: 'Chennai Plant',
-      reportingManager: 'Sunil Patil',
-      employmentType: 'PERMANENT',
-      joiningDate: '2024-02-01',
-      status: 'ACTIVE' as EmploymentStatus,
-      avatarInitials: 'VR',
-      dateOfBirth: '1989-11-24',
-      gender: 'MALE',
-      maritalStatus: 'MARRIED',
-      bloodGroup: 'B_POSITIVE',
-      currentAddress: 'Plot 45, Oragadam Industrial Road, Chennai - 602105',
-      emergencyContactName: 'Meenakshi Rathore (Spouse)',
-      emergencyContactPhone: '+91 94440 88002',
-      pan: 'BCDEF2345G',
-      aadhaar: 'XXXX-XXXX-8921',
-      uan: '101099887722',
-      bankName: 'ICICI Bank Ltd',
-      accountNumber: '001122334455',
-      ifscCode: 'ICIC0005678',
-    },
-    {
-      id: 'emp-103',
-      employeeNumber: 'EMP-2026-003',
-      firstName: 'Priya',
-      lastName: 'Sundaram',
-      email: 'priya.sundaram@dasatech.com',
-      phone: '+91 98200 33003',
-      department: 'Global Enterprise Sales',
-      designation: 'Account Director',
-      branch: 'Mumbai Hub',
-      reportingManager: 'Rohan Mehra',
-      employmentType: 'PERMANENT',
-      joiningDate: '2025-08-10',
-      status: 'PROBATION' as EmploymentStatus,
-      avatarInitials: 'PS',
-      dateOfBirth: '1996-03-12',
-      gender: 'FEMALE',
-      maritalStatus: 'SINGLE',
-      bloodGroup: 'A_POSITIVE',
-      currentAddress: 'Bandra Kurla Complex, Bandra East, Mumbai - 400051',
-      emergencyContactName: 'R. Sundaram (Father)',
-      emergencyContactPhone: '+91 98200 77003',
-      pan: 'CDEFG3456H',
-      aadhaar: 'XXXX-XXXX-3341',
-      uan: '101099887733',
-      bankName: 'HDFC Bank Ltd',
-      accountNumber: '409988220033',
-      ifscCode: 'HDFC0001234',
-    },
-    {
-      id: 'emp-104',
-      employeeNumber: 'EMP-2026-004',
-      firstName: 'Rahul',
-      lastName: 'Nambiar',
-      email: 'rahul.nambiar@dasatech.com',
-      phone: '+91 98450 44004',
-      department: 'Quality Assurance & ISO',
-      designation: 'Lead SDET',
-      branch: 'Bangalore HQ',
-      reportingManager: 'Alok Nath',
-      employmentType: 'PERMANENT',
-      joiningDate: '2024-11-20',
-      status: 'CONFIRMED' as EmploymentStatus,
-      avatarInitials: 'RN',
-      dateOfBirth: '1993-09-08',
-      gender: 'MALE',
-      maritalStatus: 'SINGLE',
-      bloodGroup: 'AB_POSITIVE',
-      currentAddress: 'HSR Layout Sector 2, Bangalore - 560102',
-      emergencyContactName: 'K. Nambiar (Mother)',
-      emergencyContactPhone: '+91 98450 66004',
-      pan: 'DEFGH4567J',
-      aadhaar: 'XXXX-XXXX-9912',
-      uan: '101099887744',
-      bankName: 'State Bank of India',
-      accountNumber: '309988776655',
-      ifscCode: 'SBIN0004567',
-    },
-    {
-      id: 'emp-105',
-      employeeNumber: 'EMP-2026-005',
-      firstName: 'Deepak',
-      lastName: 'Choudhary',
-      email: 'deepak.c@dasatech.com',
-      phone: '+91 98450 55005',
-      department: 'Human Capital & Governance',
-      designation: 'Payroll Specialist',
-      branch: 'Bangalore HQ',
-      reportingManager: 'Meera Iyer',
-      employmentType: 'PERMANENT',
-      joiningDate: '2026-01-05',
-      status: 'PROBATION' as EmploymentStatus,
-      avatarInitials: 'DC',
-      dateOfBirth: '1997-12-04',
-      gender: 'MALE',
-      maritalStatus: 'SINGLE',
-      bloodGroup: 'O_POSITIVE',
-      currentAddress: 'Koramangala 4th Block, Bangalore - 560034',
-      emergencyContactName: 'Anita Choudhary (Mother)',
-      emergencyContactPhone: '+91 98450 88005',
-      pan: 'EFGHI5678K',
-      aadhaar: 'XXXX-XXXX-7721',
-      uan: '101099887755',
-      bankName: 'HDFC Bank Ltd',
-      accountNumber: '409988220055',
-      ifscCode: 'HDFC0001234',
-    },
-  ]);
+  const {
+    items: employees,
+    add: addEmployee,
+    update: updateEmployee,
+    remove: removeEmployee,
+  } = useEntityStorage<EmployeeDirectoryItem>('employees');
 
   const filteredEmployees = employees.filter((emp) => {
     const matchesSearch =
@@ -264,28 +124,26 @@ export const EmployeeListPage: React.FC = () => {
   };
 
   // Add Employee Handler
-  const handleEmployeeCreated = (newEmp: EmployeeDirectoryItem) => {
-    setEmployees((prev) => [newEmp, ...prev]);
+  const handleEmployeeCreated = async (newEmp: EmployeeDirectoryItem) => {
+    await addEmployee(newEmp);
     setIsCreateModalOpen(false);
     showToast(`Employee ${newEmp.firstName} ${newEmp.lastName} (${newEmp.employeeNumber}) onboarded!`);
   };
 
   // Edit Employee Handler
-  const handleSaveEditEmployee = (e: React.FormEvent) => {
+  const handleSaveEditEmployee = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedEmployeeForEdit) return;
 
-    setEmployees((prev) =>
-      prev.map((emp) => (emp.id === selectedEmployeeForEdit.id ? selectedEmployeeForEdit : emp))
-    );
+    await updateEmployee(selectedEmployeeForEdit.id, selectedEmployeeForEdit);
     showToast(`Employee profile updated for ${selectedEmployeeForEdit.firstName} ${selectedEmployeeForEdit.lastName}!`);
     setSelectedEmployeeForEdit(null);
   };
 
   // Delete / Archive Handler
-  const handleDeleteEmployee = (id: string, name: string) => {
+  const handleDeleteEmployee = async (id: string, name: string) => {
     if (confirm(`Confirm separation / removal of ${name}?`)) {
-      setEmployees((prev) => prev.filter((e) => e.id !== id));
+      await removeEmployee(id);
       showToast(`Employee ${name} separated from directory.`);
     }
   };
@@ -428,7 +286,7 @@ export const EmployeeListPage: React.FC = () => {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-855 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-850/50 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 <th className="py-3 px-4">Employee</th>
                 <th className="py-3 px-4">ID & Role</th>
                 <th className="py-3 px-4">Department & Branch</th>

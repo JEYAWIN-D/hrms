@@ -4,6 +4,8 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useEntityStorage } from '../../lib/storage';
 import {
   Briefcase,
   Plus,
@@ -42,78 +44,19 @@ export interface DepartmentItem {
 }
 
 export const DepartmentListPage: React.FC = () => {
-  const [departments, setDepartments] = useState<DepartmentItem[]>([
-    {
-      id: 'dept-1',
-      code: 'ENG',
-      name: 'Software Engineering & AI',
-      head: 'Karthik Subramanian',
-      costCentre: 'CC-TECH-01',
-      parentDepartment: 'Technology & Digital Platforms',
-      targetBudgetHeadcount: 160,
-      employeeCount: 145,
-      activeRoles: 18,
-      description: 'Core platform engineering, cloud architectures, AI models, and infrastructure.',
-    },
-    {
-      id: 'dept-2',
-      code: 'OPS',
-      name: 'Manufacturing & Operations',
-      head: 'Sunil Patil',
-      costCentre: 'CC-OPS-02',
-      parentDepartment: 'Operations & Supply Chain',
-      targetBudgetHeadcount: 110,
-      employeeCount: 98,
-      activeRoles: 12,
-      description: 'Plant production lines, shop-floor automation, logistics, and quality assurance.',
-    },
-    {
-      id: 'dept-3',
-      code: 'SLS',
-      name: 'Global Enterprise Sales',
-      head: 'Rohan Mehra',
-      costCentre: 'CC-COMM-03',
-      parentDepartment: 'Revenue & Growth',
-      targetBudgetHeadcount: 75,
-      employeeCount: 62,
-      activeRoles: 8,
-      description: 'Enterprise account management, partner channels, presales, and international expansion.',
-    },
-    {
-      id: 'dept-4',
-      code: 'PPL',
-      name: 'Human Capital & Governance',
-      head: 'Meera Iyer',
-      costCentre: 'CC-CORP-04',
-      targetBudgetHeadcount: 32,
-      employeeCount: 28,
-      activeRoles: 6,
-      description: 'Talent acquisition, employee lifecycle, compensation, benefits, and statutory compliance.',
-    },
-    {
-      id: 'dept-5',
-      code: 'QAC',
-      name: 'Quality Assurance & ISO Compliance',
-      head: 'Alok Nath',
-      costCentre: 'CC-QUAL-05',
-      parentDepartment: 'Software Engineering & AI',
-      targetBudgetHeadcount: 50,
-      employeeCount: 42,
-      activeRoles: 7,
-      description: 'Automated test frameworks, security reviews, ISO 9001 certifications, and reliability engineering.',
-    },
-  ]);
+  const {
+    items: departments,
+    add: addDepartment,
+    update: updateDepartment,
+    remove: removeDepartment,
+  } = useEntityStorage<DepartmentItem>('departments');
 
-  const [designations, setDesignations] = useState<DesignationItem[]>([
-    { id: 'des-1', departmentId: 'dept-1', code: 'SE-1', title: 'Associate Software Engineer', level: 1, minExperienceYears: 0, salaryBand: '₹4.5 - ₹7.5 LPA', headcount: 45 },
-    { id: 'des-2', departmentId: 'dept-1', code: 'SE-2', title: 'Senior Software Engineer', level: 2, minExperienceYears: 3, salaryBand: '₹12.0 - ₹18.0 LPA', headcount: 60 },
-    { id: 'des-3', departmentId: 'dept-1', code: 'TECH-LEAD', title: 'Staff Lead Engineer', level: 3, minExperienceYears: 6, salaryBand: '₹22.0 - ₹32.0 LPA', headcount: 25 },
-    { id: 'des-4', departmentId: 'dept-1', code: 'ARCH-PRIN', title: 'Principal Architect', level: 5, minExperienceYears: 10, salaryBand: '₹38.0 - ₹55.0 LPA', headcount: 15 },
-    { id: 'des-5', departmentId: 'dept-2', code: 'PLANT-ENG', title: 'PLC Automation Plant Engineer', level: 2, minExperienceYears: 2, salaryBand: '₹5.5 - ₹8.5 LPA', headcount: 40 },
-    { id: 'des-6', departmentId: 'dept-2', code: 'PROD-LEAD', title: 'Production Shift Lead', level: 3, minExperienceYears: 5, salaryBand: '₹9.0 - ₹14.0 LPA', headcount: 35 },
-    { id: 'des-7', departmentId: 'dept-4', code: 'HR-EXEC', title: 'Talent Acquisition Executive', level: 2, minExperienceYears: 2, salaryBand: '₹5.0 - ₹8.0 LPA', headcount: 12 },
-    { id: 'des-8', departmentId: 'dept-4', code: 'HR-MGR', title: 'Senior People Partner & Manager', level: 4, minExperienceYears: 7, salaryBand: '₹16.0 - ₹24.0 LPA', headcount: 8 },
-  ]);
+  const {
+    items: designations,
+    add: addDesignation,
+    update: updateDesignation,
+    remove: removeDesignation,
+  } = useEntityStorage<DesignationItem>('designations');
 
   // Toast
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -170,14 +113,12 @@ export const DepartmentListPage: React.FC = () => {
   };
 
   // Save Department
-  const handleSaveDept = (e: React.FormEvent) => {
+  const handleSaveDept = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!deptFormData.name || !deptFormData.code) return;
 
     if (editingDept) {
-      setDepartments((prev) =>
-        prev.map((d) => (d.id === editingDept.id ? ({ ...d, ...deptFormData } as DepartmentItem) : d))
-      );
+      await updateDepartment(editingDept.id, deptFormData);
       showToast(`Department "${deptFormData.name}" updated!`);
     } else {
       const newDept: DepartmentItem = {
@@ -192,17 +133,20 @@ export const DepartmentListPage: React.FC = () => {
         activeRoles: 0,
         description: deptFormData.description || '',
       };
-      setDepartments((prev) => [...prev, newDept]);
+      await addDepartment(newDept);
       showToast(`Department "${newDept.name}" created!`);
     }
     setIsDeptModalOpen(false);
   };
 
   // Delete Department
-  const handleDeleteDept = (id: string, name: string) => {
+  const handleDeleteDept = async (id: string, name: string) => {
     if (confirm(`Remove department "${name}" and all associated role templates?`)) {
-      setDepartments((prev) => prev.filter((d) => d.id !== id));
-      setDesignations((prev) => prev.filter((r) => r.departmentId !== id));
+      await removeDepartment(id);
+      // Clean up child designations
+      designations
+        .filter((r) => r.departmentId === id)
+        .forEach((r) => removeDesignation(r.id));
       showToast(`Department "${name}" deleted.`);
     }
   };
@@ -234,14 +178,12 @@ export const DepartmentListPage: React.FC = () => {
   };
 
   // Save Role
-  const handleSaveRole = (e: React.FormEvent) => {
+  const handleSaveRole = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roleFormData.title || !roleFormData.code || !selectedDeptForRoles) return;
 
     if (editingRole) {
-      setDesignations((prev) =>
-        prev.map((r) => (r.id === editingRole.id ? ({ ...r, ...roleFormData } as DesignationItem) : r))
-      );
+      await updateDesignation(editingRole.id, roleFormData);
       showToast(`Designation "${roleFormData.title}" updated!`);
     } else {
       const newRole: DesignationItem = {
@@ -254,28 +196,23 @@ export const DepartmentListPage: React.FC = () => {
         salaryBand: roleFormData.salaryBand || 'Standard Band',
         headcount: 0,
       };
-      setDesignations((prev) => [...prev, newRole]);
-      // Update department active roles count
-      setDepartments((prev) =>
-        prev.map((d) =>
-          d.id === selectedDeptForRoles.id ? { ...d, activeRoles: d.activeRoles + 1 } : d
-        )
-      );
+      await addDesignation(newRole);
+      await updateDepartment(selectedDeptForRoles.id, {
+        activeRoles: (selectedDeptForRoles.activeRoles || 0) + 1,
+      });
       showToast(`Role "${newRole.title}" created under ${selectedDeptForRoles.name}!`);
     }
     setIsRoleFormOpen(false);
   };
 
   // Delete Role
-  const handleDeleteRole = (id: string, title: string) => {
+  const handleDeleteRole = async (id: string, title: string) => {
     if (confirm(`Remove designation "${title}"?`)) {
-      setDesignations((prev) => prev.filter((r) => r.id !== id));
+      await removeDesignation(id);
       if (selectedDeptForRoles) {
-        setDepartments((prev) =>
-          prev.map((d) =>
-            d.id === selectedDeptForRoles.id ? { ...d, activeRoles: Math.max(0, d.activeRoles - 1) } : d
-          )
-        );
+        await updateDepartment(selectedDeptForRoles.id, {
+          activeRoles: Math.max(0, (selectedDeptForRoles.activeRoles || 1) - 1),
+        });
       }
       showToast(`Designation "${title}" removed.`);
     }
@@ -306,8 +243,17 @@ export const DepartmentListPage: React.FC = () => {
       />
 
       {/* Departments Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {departments.map((dept) => (
+      {departments.length === 0 ? (
+        <EmptyState
+          icon={Briefcase}
+          title="No Departments Configured"
+          description="The department hierarchy is clean and empty. Create your organizational business units and cost centres."
+          actionLabel="+ Create Department"
+          onAction={handleOpenCreateDept}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {departments.map((dept) => (
           <Card key={dept.id} className="hover:border-primary-200 transition-colors flex flex-col justify-between">
             <div>
               <div className="flex items-start justify-between mb-3">
@@ -373,7 +319,8 @@ export const DepartmentListPage: React.FC = () => {
             </div>
           </Card>
         ))}
-      </div>
+        </div>
+      )}
 
       {/* MODAL 1: CREATE / EDIT DEPARTMENT */}
       <Modal

@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { useEntityStorage } from '../../lib/storage';
 import {
   CalendarDays,
   Plus,
@@ -54,54 +55,17 @@ export const LeaveApplicationPage: React.FC = () => {
   };
 
   const [leaveBalances, setLeaveBalances] = useState<LeaveBalanceItem[]>([
-    { type: 'Privilege / Earned Leave (PL)', code: 'PL', total: 18, availed: 4, balance: 14, sandwichRule: false },
-    { type: 'Casual Leave (CL)', code: 'CL', total: 12, availed: 2, balance: 10, sandwichRule: false },
-    { type: 'Sick / Medical Leave (SL)', code: 'SL', total: 10, availed: 1, balance: 9, sandwichRule: true },
-    { type: 'Compensatory Off (Comp-Off)', code: 'COMP', total: 3, availed: 1, balance: 2, sandwichRule: false },
+    { type: 'Privilege / Earned Leave (PL)', code: 'PL', total: 18, availed: 0, balance: 18, sandwichRule: false },
+    { type: 'Casual Leave (CL)', code: 'CL', total: 12, availed: 0, balance: 18, sandwichRule: false },
+    { type: 'Sick / Medical Leave (SL)', code: 'SL', total: 10, availed: 0, balance: 18, sandwichRule: true },
+    { type: 'Compensatory Off (Comp-Off)', code: 'COMP', total: 3, availed: 0, balance: 18, sandwichRule: false },
   ]);
 
-  const [leaveApplications, setLeaveApplications] = useState<LeaveApplicationItem[]>([
-    {
-      id: 'app-1',
-      employeeName: 'Ananya Sharma',
-      employeeCode: 'EMP-2026-001',
-      leaveType: 'Privilege / Earned Leave (PL)',
-      leaveTypeCode: 'PL',
-      from: '2026-12-01',
-      to: '2026-12-03',
-      days: 3,
-      reason: 'Attending annual family convocation ceremony.',
-      status: 'PENDING',
-      submittedOn: '25-Nov-2026',
-    },
-    {
-      id: 'app-2',
-      employeeName: 'Vikramaditya Rathore',
-      employeeCode: 'EMP-2026-002',
-      leaveType: 'Casual Leave (CL)',
-      leaveTypeCode: 'CL',
-      from: '2026-11-18',
-      to: '2026-11-18',
-      days: 1,
-      reason: 'Urgent domestic personal errand.',
-      status: 'APPROVED',
-      submittedOn: '14-Nov-2026',
-    },
-    {
-      id: 'app-3',
-      employeeName: 'Priya Sundaram',
-      employeeCode: 'EMP-2026-003',
-      leaveType: 'Sick / Medical Leave (SL)',
-      leaveTypeCode: 'SL',
-      from: '2026-11-06',
-      to: '2026-11-09',
-      days: 4,
-      reason: 'Viral fever and prescribed medical rest (Weekend included).',
-      status: 'APPROVED',
-      submittedOn: '05-Nov-2026',
-      sandwichDaysCount: 2,
-    },
-  ]);
+  const {
+    items: leaveApplications,
+    add: addLeaveApplication,
+    update: updateLeaveApplication,
+  } = useEntityStorage<LeaveApplicationItem>('leaves');
 
   const [newApplication, setNewApplication] = useState({
     employeeName: 'Enterprise Administrator (You)',
@@ -143,7 +107,7 @@ export const LeaveApplicationPage: React.FC = () => {
   const calculated = computeLeaveDays(newApplication.from, newApplication.to, newApplication.leaveTypeCode);
 
   // Apply Leave Handler
-  const handleApply = (e: React.FormEvent) => {
+  const handleApply = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newApplication.from || !newApplication.to || !newApplication.reason) {
       alert('Please fill in required fields: Dates and Reason.');
@@ -183,25 +147,21 @@ export const LeaveApplicationPage: React.FC = () => {
       sandwichDaysCount: calculated.isSandwich ? calculated.weekendDays : 0,
     };
 
-    setLeaveApplications((prev) => [newAppItem, ...prev]);
+    await addLeaveApplication(newAppItem);
     setIsApplyModalOpen(false);
     showToast(`Leave application for ${calculated.days} day(s) submitted! Balance updated.`);
   };
 
   // Manager Approve Action
-  const handleApprove = (id: string, emp: string) => {
-    setLeaveApplications((prev) =>
-      prev.map((app) => (app.id === id ? { ...app, status: 'APPROVED' } : app))
-    );
+  const handleApprove = async (id: string, emp: string) => {
+    await updateLeaveApplication(id, { status: 'APPROVED' });
     showToast(`Leave application for ${emp} has been approved.`);
   };
 
   // Manager / Employee Cancel Action (Restores balance)
-  const handleCancel = (id: string, emp: string, leaveCode: string, days: number) => {
+  const handleCancel = async (id: string, emp: string, leaveCode: string, days: number) => {
     if (confirm(`Withdraw/Reject this leave request and restore ${days} day(s) to ${emp}'s balance?`)) {
-      setLeaveApplications((prev) =>
-        prev.map((app) => (app.id === id ? { ...app, status: 'CANCELLED' } : app))
-      );
+      await updateLeaveApplication(id, { status: 'CANCELLED' });
       setLeaveBalances((prev) =>
         prev.map((b) =>
           b.code === leaveCode ? { ...b, availed: b.availed - days, balance: b.balance + days } : b

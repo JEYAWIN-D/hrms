@@ -4,7 +4,9 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
 import { ApprovalTimeline, TimelineStep } from '../../components/shared/ApprovalTimeline';
+import { useEntityStorage } from '../../lib/storage';
 import {
   CheckCircle2,
   XCircle,
@@ -40,115 +42,10 @@ export const ApprovalCenterPage: React.FC = () => {
   const [actionComments, setActionComments] = useState('');
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
 
-  const [approvalList, setApprovalList] = useState<ApprovalItem[]>([
-    {
-      id: 'REQ-2026-001',
-      requestType: 'LEAVE',
-      employeeName: 'Ananya Sharma',
-      employeeId: 'EMP-2026-001',
-      department: 'Software Engineering & AI',
-      summary: 'Privilege Leave application for 3 days (01-Dec-2026 to 03-Dec-2026)',
-      submittedOn: '25-Nov-2026 10:14 AM',
-      status: 'PENDING',
-      currentLevel: 1,
-      totalLevels: 2,
-      amountOrDays: '3 Days',
-      timeline: [
-        {
-          id: 'step-1',
-          level: 1,
-          title: 'Direct Reporting Manager Review',
-          approverName: 'Karthik Subramanian',
-          approverRole: 'VP, Engineering',
-          status: 'PENDING',
-        },
-        {
-          id: 'step-2',
-          level: 2,
-          title: 'HR Operations Final Approval',
-          approverName: 'Meera Iyer',
-          approverRole: 'CHRO',
-          status: 'PENDING',
-        },
-      ],
-    },
-    {
-      id: 'REQ-2026-002',
-      requestType: 'EXPENSE',
-      employeeName: 'Priya Sundaram',
-      employeeId: 'EMP-2026-003',
-      department: 'Global Enterprise Sales',
-      summary: 'Client Q4 Strategic Roadmap Onsite Workshop & Lodging Expenses',
-      submittedOn: '24-Nov-2026 04:30 PM',
-      status: 'PENDING',
-      currentLevel: 2,
-      totalLevels: 3,
-      amountOrDays: '₹ 24,850.00',
-      timeline: [
-        {
-          id: 'step-1',
-          level: 1,
-          title: 'Direct Manager Approval',
-          approverName: 'Rohan Mehra',
-          approverRole: 'Director Sales',
-          status: 'APPROVED',
-          timestamp: '25-Nov-2026 09:20 AM',
-          comments: 'Client meetings verified. Within budget limits.',
-        },
-        {
-          id: 'step-2',
-          level: 2,
-          title: 'Finance & Accounts Verification',
-          approverName: 'Gaurav Singhal',
-          approverRole: 'Senior Finance Manager',
-          status: 'PENDING',
-        },
-        {
-          id: 'step-3',
-          level: 3,
-          title: 'CFO Final Disbursement Authorization',
-          approverName: 'Alok Nath',
-          approverRole: 'Chief Financial Officer',
-          status: 'PENDING',
-        },
-      ],
-    },
-    {
-      id: 'REQ-2026-003',
-      requestType: 'ATTENDANCE_REGULARIZATION',
-      employeeName: 'Vikramaditya Rathore',
-      employeeId: 'EMP-2026-002',
-      department: 'Manufacturing & Operations',
-      summary: 'Missing Out-Punch Regularization for 22-Nov-2026 (Shift 08:30 - 17:30)',
-      submittedOn: '23-Nov-2026 11:00 AM',
-      status: 'APPROVED',
-      currentLevel: 2,
-      totalLevels: 2,
-      amountOrDays: '1 Regularization',
-      timeline: [
-        {
-          id: 'step-1',
-          level: 1,
-          title: 'Shift Supervisor Verification',
-          approverName: 'Sunil Patil',
-          approverRole: 'Operations Lead',
-          status: 'APPROVED',
-          timestamp: '23-Nov-2026 02:15 PM',
-          comments: 'Confirmed on plant production line log.',
-        },
-        {
-          id: 'step-2',
-          level: 2,
-          title: 'Plant HR Attendance Master Sync',
-          approverName: 'Meera Iyer',
-          approverRole: 'HR Ops',
-          status: 'APPROVED',
-          timestamp: '24-Nov-2026 10:00 AM',
-          comments: 'Daily summary reconciled and synchronized.',
-        },
-      ],
-    },
-  ]);
+  const {
+    items: approvalList,
+    update: updateApprovalItem,
+  } = useEntityStorage<ApprovalItem>('approvals');
 
   const handleOpenDetail = (item: ApprovalItem) => {
     setSelectedItem(item);
@@ -156,35 +53,27 @@ export const ApprovalCenterPage: React.FC = () => {
     setIsDetailModalOpen(true);
   };
 
-  const handleDecision = (decision: 'APPROVED' | 'REJECTED' | 'SENT_BACK') => {
+  const handleDecision = async (decision: 'APPROVED' | 'REJECTED' | 'SENT_BACK') => {
     if (!selectedItem) return;
 
-    setApprovalList((prev) =>
-      prev.map((item) => {
-        if (item.id === selectedItem.id) {
-          const updatedTimeline = item.timeline.map((step) => {
-            if (step.level === item.currentLevel) {
-              return {
-                ...step,
-                status: decision,
-                timestamp: new Date().toLocaleDateString('en-GB') + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                comments: actionComments || (decision === 'APPROVED' ? 'Approved through unified portal' : 'Rejected by authorized reviewer'),
-              };
-            }
-            return step;
-          });
+    const updatedTimeline = selectedItem.timeline.map((step) => {
+      if (step.level === selectedItem.currentLevel) {
+        return {
+          ...step,
+          status: decision,
+          timestamp: new Date().toLocaleDateString('en-GB') + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          comments: actionComments || (decision === 'APPROVED' ? 'Approved through unified portal' : 'Rejected by authorized reviewer'),
+        };
+      }
+      return step;
+    });
 
-          const isFullyApproved = decision === 'APPROVED' && item.currentLevel >= item.totalLevels;
-          return {
-            ...item,
-            status: decision === 'APPROVED' ? (isFullyApproved ? 'APPROVED' : 'PENDING') : decision,
-            currentLevel: decision === 'APPROVED' && !isFullyApproved ? item.currentLevel + 1 : item.currentLevel,
-            timeline: updatedTimeline,
-          };
-        }
-        return item;
-      })
-    );
+    const isFullyApproved = decision === 'APPROVED' && selectedItem.currentLevel >= selectedItem.totalLevels;
+    await updateApprovalItem(selectedItem.id, {
+      status: decision === 'APPROVED' ? (isFullyApproved ? 'APPROVED' : 'PENDING') : decision,
+      currentLevel: decision === 'APPROVED' && !isFullyApproved ? selectedItem.currentLevel + 1 : selectedItem.currentLevel,
+      timeline: updatedTimeline,
+    });
 
     setIsDetailModalOpen(false);
   };

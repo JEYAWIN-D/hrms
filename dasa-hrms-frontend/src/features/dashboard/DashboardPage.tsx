@@ -5,6 +5,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { useTenantStore } from '../../stores/tenant.store';
+import { useEntityStorage } from '../../lib/storage';
 import {
   Users,
   Clock,
@@ -30,23 +31,21 @@ import {
 
 export const DashboardPage: React.FC = () => {
   const { activeIndustry } = useTenantStore();
+  const { items: employees } = useEntityStorage<any>('employees');
+  const { items: attendance } = useEntityStorage<any>('attendance');
+  const { items: approvals } = useEntityStorage<any>('approvals');
+  const { items: companies } = useEntityStorage<any>('companies');
+  const { items: departments } = useEntityStorage<any>('departments');
 
-  const attendanceTrendData = [
-    { day: 'Mon', present: 94, absent: 4, leave: 2 },
-    { day: 'Tue', present: 96, absent: 2, leave: 2 },
-    { day: 'Wed', present: 95, absent: 3, leave: 2 },
-    { day: 'Thu', present: 97, absent: 2, leave: 1 },
-    { day: 'Fri', present: 92, absent: 5, leave: 3 },
-    { day: 'Sat', present: 88, absent: 8, leave: 4 },
-  ];
+  const attendanceTrendData: any[] = [];
+  const departmentDistribution: any[] = [];
 
-  const departmentDistribution = [
-    { name: 'Engineering', count: 145 },
-    { name: 'Operations', count: 98 },
-    { name: 'Sales & Mktg', count: 62 },
-    { name: 'HR & Finance', count: 28 },
-    { name: 'QA & Testing', count: 42 },
-  ];
+  const headcount = employees.length;
+  const attendanceRate = headcount > 0
+    ? `${((attendance.length / headcount) * 100).toFixed(1)}%`
+    : attendance.length > 0
+    ? '100%'
+    : '0.0%';
 
   return (
     <div>
@@ -89,32 +88,32 @@ export const DashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <StatCard
           title="Active Headcount"
-          value="375"
+          value={String(headcount)}
           icon={Users}
-          change="+12"
+          change={headcount > 0 ? `+${headcount} active` : '0 active'}
           isPositive={true}
-          trendLabel="vs last month"
+          trendLabel="workforce directory"
         />
         <StatCard
           title="Today's Attendance"
-          value="96.4%"
+          value={attendanceRate}
           icon={Clock}
-          change="+1.2%"
-          isPositive={true}
-          trendLabel="on-time check-in"
+          change={attendance.length > 0 ? `${attendance.length} checked in` : 'No punches today'}
+          isPositive={attendance.length > 0}
+          trendLabel="live terminal status"
         />
         <StatCard
           title="Pending Approvals"
-          value="18"
+          value={String(approvals.length)}
           icon={CheckCircle2}
-          change="8 leaves, 10 claims"
-          isPositive={false}
+          change={approvals.length > 0 ? `${approvals.length} pending action` : 'Inbox Clear'}
+          isPositive={approvals.length === 0}
         />
         <StatCard
-          title="Processed Payroll"
-          value="₹ 2.45 Cr"
+          title="Registered Entities"
+          value={String(companies.length)}
           icon={Banknote}
-          change="Cycle Locked"
+          change={`${departments.length} departments`}
           isPositive={true}
         />
       </div>
@@ -185,23 +184,10 @@ export const DashboardPage: React.FC = () => {
             <span className="text-xs text-primary-600 font-medium cursor-pointer hover:underline">View All (18)</span>
           </div>
 
-          <div className="space-y-3">
-            {[
-              { id: '1', emp: 'Ananya Sharma', type: 'Privilege Leave', duration: '3 Days (01-03 Dec)', level: 'L1 Manager' },
-              { id: '2', emp: 'Vikramaditya Rathore', type: 'Attendance Correction', duration: 'Check-in Missing (24 Nov)', level: 'HR Ops' },
-              { id: '3', emp: 'Priya Sundaram', type: 'Expense Claim', duration: '₹ 14,850 (Client Travel)', level: 'Finance' },
-            ].map((item) => (
-              <div key={item.id} className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between border border-slate-100 dark:border-slate-800">
-                <div>
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">{item.emp}</p>
-                  <p className="text-[11px] text-slate-500">{item.type} • {item.duration}</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Badge variant="warning">{item.level}</Badge>
-                  <Button size="sm" variant="outline" className="text-xs py-1 px-2.5">Review</Button>
-                </div>
-              </div>
-            ))}
+          <div className="p-6 text-center text-slate-400 text-xs">
+            <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2 opacity-60" />
+            <p className="font-semibold text-slate-700 dark:text-slate-300">All Workflow Requests Clear</p>
+            <p className="text-[11px] text-slate-400 mt-0.5">No pending employee approvals in the queue.</p>
           </div>
         </Card>
 

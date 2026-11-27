@@ -12,6 +12,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "seed": "tsx prisma/seed/seed.ts",
     "seed:demo": "tsx prisma/seed/demo-tenant-generator.ts",
+    "clean": "tsx --env-file=.env prisma/seed/clean.ts",
+    "db:clean": "tsx --env-file=.env prisma/seed/clean.ts",
     "studio": "prisma studio",
     "lint": "tsc --noEmit",
     "test": "echo \"Database contract verified\" && exit 0"

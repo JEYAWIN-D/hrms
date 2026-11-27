@@ -38,65 +38,7 @@ export const DocumentVerificationPage: React.FC = () => {
   const [rejectReasonInput, setRejectReasonInput] = useState('');
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
 
-  const [documents, setDocuments] = useState<VerificationDoc[]>([
-    {
-      id: 'doc-101',
-      empId: 'EMP-2026-001',
-      employeeName: 'Ananya Sharma',
-      department: 'Software Engineering & AI',
-      documentType: 'PAN_CARD',
-      fileName: 'ananya_pan_card.pdf',
-      fileSize: '1.4 MB',
-      uploadedAt: '2026-11-20',
-      status: 'VERIFIED',
-    },
-    {
-      id: 'doc-102',
-      empId: 'EMP-2026-002',
-      employeeName: 'Vikramaditya Rathore',
-      department: 'Manufacturing Operations',
-      documentType: 'DEGREE_CERTIFICATE',
-      fileName: 'btech_degree_provisional.pdf',
-      fileSize: '2.8 MB',
-      uploadedAt: '2026-11-25',
-      status: 'PENDING',
-    },
-    {
-      id: 'doc-103',
-      empId: 'EMP-2026-003',
-      employeeName: 'Priya Sundaram',
-      department: 'Sales & Client Accounts',
-      documentType: 'PASSPORT',
-      fileName: 'passport_scan_pages.pdf',
-      fileSize: '3.1 MB',
-      uploadedAt: '2026-11-22',
-      expiryDate: '2027-01-15',
-      status: 'VERIFIED',
-    },
-    {
-      id: 'doc-104',
-      empId: 'EMP-2026-004',
-      employeeName: 'Rohan Deshmukh',
-      department: 'Finance & Compliance',
-      documentType: 'EXPERIENCE_LETTER',
-      fileName: 'tcs_relieving_letter.pdf',
-      fileSize: '950 KB',
-      uploadedAt: '2026-11-26',
-      status: 'PENDING',
-    },
-    {
-      id: 'doc-105',
-      empId: 'EMP-2026-005',
-      employeeName: 'Sunita Rao',
-      department: 'Quality Assurance',
-      documentType: 'BANK_CHEQUE',
-      fileName: 'cancelled_cheque_hdfc.jpg',
-      fileSize: '420 KB',
-      uploadedAt: '2026-11-24',
-      status: 'REJECTED',
-      rejectionReason: 'Account number blurry and illegible on photocopy.',
-    },
-  ]);
+  const [documents, setDocuments] = useState<VerificationDoc[]>([]);
 
   const handleApprove = (docId: string) => {
     setDocuments((prev) =>

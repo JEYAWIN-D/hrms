@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Input } from '../../components/ui/Input';
+import { useEntityStorage } from '../../lib/storage';
 import {
   Banknote,
   Calendar,
@@ -18,38 +19,10 @@ import {
 
 export const LoansPage: React.FC = () => {
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
-  const [loans, setLoans] = useState([
-    {
-      id: 'ln-101',
-      loanNumber: 'LN-2026-0042',
-      employeeName: 'Ananya Sharma',
-      loanType: 'SALARY_ADVANCE',
-      principal: 60000,
-      monthlyEmi: 10000,
-      interestMethod: 'ZERO_INTEREST',
-      interestRate: 0,
-      tenureMonths: 6,
-      paidInstallments: 2,
-      outstanding: 40000,
-      status: 'DISBURSED',
-      disbursedDate: '2026-10-01',
-    },
-    {
-      id: 'ln-102',
-      loanNumber: 'LN-2026-0089',
-      employeeName: 'Vikramaditya Rathore',
-      loanType: 'PERSONAL_LOAN',
-      principal: 120000,
-      monthlyEmi: 10661.85,
-      interestMethod: 'REDUCING_BALANCE',
-      interestRate: 12,
-      tenureMonths: 12,
-      paidInstallments: 0,
-      outstanding: 127942.20,
-      status: 'PENDING',
-      disbursedDate: null,
-    },
-  ]);
+  const {
+    items: loans,
+    add: addLoan,
+  } = useEntityStorage<any>('loans');
 
   const [applyForm, setApplyForm] = useState({
     loanType: 'SALARY_ADVANCE',
@@ -60,7 +33,7 @@ export const LoansPage: React.FC = () => {
     reason: 'Medical emergency',
   });
 
-  const handleApplySubmit = (e: React.FormEvent) => {
+  const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const monthlyEmi = Math.round(applyForm.principalAmount / applyForm.tenureMonths);
     const newLoan = {
@@ -78,7 +51,7 @@ export const LoansPage: React.FC = () => {
       status: 'PENDING',
       disbursedDate: null,
     };
-    setLoans((prev) => [newLoan, ...prev]);
+    await addLoan(newLoan);
     setIsApplyModalOpen(false);
   };
 

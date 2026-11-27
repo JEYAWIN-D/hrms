@@ -4,6 +4,8 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useEntityStorage } from '../../lib/storage';
 import {
   Building2,
   Plus,
@@ -59,134 +61,19 @@ export interface CompanyItem {
 }
 
 export const CompanyListPage: React.FC = () => {
-  const [companies, setCompanies] = useState<CompanyItem[]>([
-    {
-      id: 'comp-1',
-      code: 'DASA-HQ',
-      name: 'Dasa Technologies India Pvt Ltd',
-      legalName: 'Dasa Technologies India Private Limited',
-      taxId: '29ABCDE1234F1Z5',
-      pan: 'ABCDE1234F',
-      cin: 'U72200KA2020PTC123456',
-      branchesCount: 3,
-      employeeCount: 285,
-      timezone: 'Asia/Kolkata (IST)',
-      currency: 'INR (₹)',
-      status: 'Active',
-      fiscalYearStart: 'April',
-      registeredAddress: 'Global Tech Park, Outer Ring Road, Bellandur',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      country: 'India',
-    },
-    {
-      id: 'comp-2',
-      code: 'DASA-GLOBAL',
-      name: 'Dasa Global Solutions Inc',
-      legalName: 'Dasa Global Solutions Incorporated',
-      taxId: 'US-EIN-987654321',
-      pan: 'NA',
-      cin: 'DEL-CORP-992144',
-      branchesCount: 2,
-      employeeCount: 90,
-      timezone: 'America/New_York (EST)',
-      currency: 'USD ($)',
-      status: 'Active',
-      fiscalYearStart: 'January',
-      registeredAddress: 'One World Trade Center, Suite 4400',
-      city: 'New York',
-      state: 'New York',
-      country: 'United States',
-    },
-  ]);
+  const {
+    items: companies,
+    add: addCompany,
+    update: updateCompany,
+    remove: removeCompany,
+  } = useEntityStorage<CompanyItem>('companies');
 
-  const [branches, setBranches] = useState<BranchItem[]>([
-    {
-      id: 'br-1',
-      companyId: 'comp-1',
-      code: 'BLR-HQ',
-      name: 'Bangalore Technology Campus',
-      isHeadquarters: true,
-      address: 'Outer Ring Road, Bellandur',
-      city: 'Bangalore',
-      state: 'Karnataka',
-      country: 'India',
-      postalCode: '560103',
-      latitude: 12.9279,
-      longitude: 77.6833,
-      geofenceRadius: 250,
-      attendancePolicy: 'GPS_MOBILE',
-      employeeCount: 180,
-    },
-    {
-      id: 'br-2',
-      companyId: 'comp-1',
-      code: 'CHN-PLANT',
-      name: 'Chennai Manufacturing Complex',
-      isHeadquarters: false,
-      address: 'Oragadam Industrial Corridor',
-      city: 'Chennai',
-      state: 'Tamil Nadu',
-      country: 'India',
-      postalCode: '602105',
-      latitude: 12.8342,
-      longitude: 79.9528,
-      geofenceRadius: 500,
-      attendancePolicy: 'BIOMETRIC',
-      employeeCount: 75,
-    },
-    {
-      id: 'br-3',
-      companyId: 'comp-1',
-      code: 'HYD-TECH',
-      name: 'Hyderabad Innovation Center',
-      isHeadquarters: false,
-      address: 'Hitech City, Madhapur',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      country: 'India',
-      postalCode: '500081',
-      latitude: 17.4483,
-      longitude: 78.3758,
-      geofenceRadius: 200,
-      attendancePolicy: 'WEB_TERMINAL',
-      employeeCount: 30,
-    },
-    {
-      id: 'br-4',
-      companyId: 'comp-2',
-      code: 'NYC-HQ',
-      name: 'New York Global Headquarters',
-      isHeadquarters: true,
-      address: 'One World Trade Center',
-      city: 'New York',
-      state: 'NY',
-      country: 'United States',
-      postalCode: '10007',
-      latitude: 40.7128,
-      longitude: -74.006,
-      geofenceRadius: 150,
-      attendancePolicy: 'WEB_TERMINAL',
-      employeeCount: 60,
-    },
-    {
-      id: 'br-5',
-      companyId: 'comp-2',
-      code: 'SFO-RND',
-      name: 'San Francisco R&D Labs',
-      isHeadquarters: false,
-      address: 'Market Street, SoMa',
-      city: 'San Francisco',
-      state: 'CA',
-      country: 'United States',
-      postalCode: '94103',
-      latitude: 37.7749,
-      longitude: -122.4194,
-      geofenceRadius: 200,
-      attendancePolicy: 'GPS_MOBILE',
-      employeeCount: 30,
-    },
-  ]);
+  const {
+    items: branches,
+    add: addBranch,
+    update: updateBranch,
+    remove: removeBranch,
+  } = useEntityStorage<BranchItem>('branches');
 
   // Company Form Modal State
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
@@ -265,7 +152,7 @@ export const CompanyListPage: React.FC = () => {
   };
 
   // Save Company (Create / Update)
-  const handleSaveCompany = (e: React.FormEvent) => {
+  const handleSaveCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!companyFormData.name || !companyFormData.code) {
       alert('Please fill in required fields: Company Name and Code.');
@@ -273,16 +160,7 @@ export const CompanyListPage: React.FC = () => {
     }
 
     if (editingCompany) {
-      setCompanies((prev) =>
-        prev.map((c) =>
-          c.id === editingCompany.id
-            ? ({
-                ...c,
-                ...companyFormData,
-              } as CompanyItem)
-            : c
-        )
-      );
+      await updateCompany(editingCompany.id, companyFormData);
       showToast(`Company "${companyFormData.name}" updated successfully!`);
     } else {
       const newCompany: CompanyItem = {
@@ -304,16 +182,16 @@ export const CompanyListPage: React.FC = () => {
         state: companyFormData.state || '',
         country: companyFormData.country || 'India',
       };
-      setCompanies((prev) => [newCompany, ...prev]);
+      await addCompany(newCompany);
       showToast(`Legal entity "${newCompany.name}" registered successfully!`);
     }
     setIsCompanyModalOpen(false);
   };
 
   // Delete Company
-  const handleDeleteCompany = (id: string, name: string) => {
+  const handleDeleteCompany = async (id: string, name: string) => {
     if (confirm(`Are you sure you want to deactivate and remove ${name}?`)) {
-      setCompanies((prev) => prev.filter((c) => c.id !== id));
+      await removeCompany(id);
       showToast(`Company ${name} deleted.`);
     }
   };
@@ -352,21 +230,12 @@ export const CompanyListPage: React.FC = () => {
   };
 
   // Save Branch
-  const handleSaveBranch = (e: React.FormEvent) => {
+  const handleSaveBranch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!branchFormData.name || !branchFormData.code || !selectedCompanyForBranches) return;
 
     if (editingBranch) {
-      setBranches((prev) =>
-        prev.map((b) =>
-          b.id === editingBranch.id
-            ? ({
-                ...b,
-                ...branchFormData,
-              } as BranchItem)
-            : b
-        )
-      );
+      await updateBranch(editingBranch.id, branchFormData);
       showToast(`Branch "${branchFormData.name}" updated!`);
     } else {
       const newBranch: BranchItem = {
@@ -386,28 +255,23 @@ export const CompanyListPage: React.FC = () => {
         attendancePolicy: branchFormData.attendancePolicy || 'GPS_MOBILE',
         employeeCount: 0,
       };
-      setBranches((prev) => [...prev, newBranch]);
-      // Update company branches count
-      setCompanies((prev) =>
-        prev.map((c) =>
-          c.id === selectedCompanyForBranches.id ? { ...c, branchesCount: c.branchesCount + 1 } : c
-        )
-      );
+      await addBranch(newBranch);
+      await updateCompany(selectedCompanyForBranches.id, {
+        branchesCount: (selectedCompanyForBranches.branchesCount || 0) + 1,
+      });
       showToast(`Branch "${newBranch.name}" created under ${selectedCompanyForBranches.name}!`);
     }
     setIsBranchFormOpen(false);
   };
 
   // Delete Branch
-  const handleDeleteBranch = (id: string, name: string) => {
+  const handleDeleteBranch = async (id: string, name: string) => {
     if (confirm(`Remove branch ${name}?`)) {
-      setBranches((prev) => prev.filter((b) => b.id !== id));
+      await removeBranch(id);
       if (selectedCompanyForBranches) {
-        setCompanies((prev) =>
-          prev.map((c) =>
-            c.id === selectedCompanyForBranches.id ? { ...c, branchesCount: Math.max(0, c.branchesCount - 1) } : c
-          )
-        );
+        await updateCompany(selectedCompanyForBranches.id, {
+          branchesCount: Math.max(0, (selectedCompanyForBranches.branchesCount || 1) - 1),
+        });
       }
       showToast(`Branch ${name} removed.`);
     }
@@ -438,8 +302,17 @@ export const CompanyListPage: React.FC = () => {
       />
 
       {/* Companies Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {companies.map((company) => (
+      {companies.length === 0 ? (
+        <EmptyState
+          icon={Building2}
+          title="No Legal Entities in Database"
+          description="The company database is completely clean and empty. Register your first corporate entity or regional subsidiary to begin setup."
+          actionLabel="+ Add Legal Entity"
+          onAction={handleOpenAddCompany}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {companies.map((company) => (
           <Card key={company.id} className="relative overflow-hidden flex flex-col justify-between hover:shadow-md transition-shadow">
             <div>
               <div className="flex items-start justify-between mb-4">
@@ -521,7 +394,8 @@ export const CompanyListPage: React.FC = () => {
             </div>
           </Card>
         ))}
-      </div>
+        </div>
+      )}
 
       {/* MODAL 1: ADD / EDIT COMPANY */}
       <Modal

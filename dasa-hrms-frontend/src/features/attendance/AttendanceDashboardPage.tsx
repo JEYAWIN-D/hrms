@@ -4,6 +4,8 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useEntityStorage } from '../../lib/storage';
 import {
   Clock,
   CheckCircle2,
@@ -42,10 +44,10 @@ export const AttendanceDashboardPage: React.FC = () => {
 
   // Statistics State
   const [stats, setStats] = useState({
-    presentToday: 361,
-    lateArrivals: 14,
-    onLeave: 11,
-    unexplainedAbsent: 3,
+    presentToday: 0,
+    lateArrivals: 0,
+    onLeave: 0,
+    unexplainedAbsent: 0,
   });
 
   // Toast State
@@ -70,75 +72,14 @@ export const AttendanceDashboardPage: React.FC = () => {
   const [isLockModalOpen, setIsLockModalOpen] = useState(false);
   const [isPayrollLocked, setIsPayrollLocked] = useState(false);
 
-  const [attendanceRecords, setAttendanceRecords] = useState<AttendanceRecordItem[]>([
-    {
-      id: 'att-1',
-      employeeNumber: 'EMP-2026-001',
-      employeeName: 'Ananya Sharma',
-      date: '27-Nov-2026',
-      firstIn: '09:05 AM',
-      lastOut: '06:12 PM',
-      workHours: '9h 07m',
-      lateMinutes: 5,
-      status: 'PRESENT' as AttendanceStatus,
-      source: 'BIOMETRIC_PUNCH',
-      geofenceVerified: true,
-    },
-    {
-      id: 'att-2',
-      employeeNumber: 'EMP-2026-002',
-      employeeName: 'Vikramaditya Rathore',
-      date: '27-Nov-2026',
-      firstIn: '08:45 AM',
-      lastOut: '05:30 PM',
-      workHours: '8h 45m',
-      lateMinutes: 0,
-      status: 'PRESENT' as AttendanceStatus,
-      source: 'FACE_SCANNER_PLANT',
-      geofenceVerified: true,
-    },
-    {
-      id: 'att-3',
-      employeeNumber: 'EMP-2026-003',
-      employeeName: 'Priya Sundaram',
-      date: '27-Nov-2026',
-      firstIn: '09:42 AM',
-      lastOut: '06:45 PM',
-      workHours: '9h 03m',
-      lateMinutes: 42,
-      status: 'PRESENT' as AttendanceStatus,
-      source: 'MOBILE_GPS_GEO',
-      geofenceVerified: true,
-    },
-    {
-      id: 'att-4',
-      employeeNumber: 'EMP-2026-004',
-      employeeName: 'Rahul Nambiar',
-      date: '27-Nov-2026',
-      firstIn: '-',
-      lastOut: '-',
-      workHours: '0h 00m',
-      lateMinutes: 0,
-      status: 'ON_LEAVE' as AttendanceStatus,
-      source: 'LEAVE_INTEGRATION',
-    },
-    {
-      id: 'att-5',
-      employeeNumber: 'EMP-2026-005',
-      employeeName: 'Deepak Choudhary',
-      date: '27-Nov-2026',
-      firstIn: '09:10 AM',
-      lastOut: '-',
-      workHours: '4h 15m (Active)',
-      lateMinutes: 10,
-      status: 'PRESENT' as AttendanceStatus,
-      source: 'WEB_ATTENDANCE',
-      geofenceVerified: true,
-    },
-  ]);
+  const {
+    items: attendanceRecords,
+    add: addAttendanceRecord,
+    update: updateAttendanceRecord,
+  } = useEntityStorage<AttendanceRecordItem>('attendance');
 
   // Handle Punch In & Out toggle
-  const handlePunchToggle = () => {
+  const handlePunchToggle = async () => {
     const nowTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     if (!punchedIn) {
@@ -152,61 +93,54 @@ export const AttendanceDashboardPage: React.FC = () => {
         id: newPunchId,
         employeeNumber: 'EMP-2026-000',
         employeeName: 'Enterprise Administrator (You)',
-        date: '27-Nov-2026',
+        date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         firstIn: nowTimeStr,
         lastOut: '-',
         workHours: 'Just started',
         lateMinutes: 0,
-        status: 'PRESENT',
+        status: AttendanceStatus.PRESENT,
         source: 'WEB_TERMINAL_GEOFENCE',
         geofenceVerified: true,
       };
 
-      setAttendanceRecords((prev) => [newRecord, ...prev]);
+      await addAttendanceRecord(newRecord);
       setStats((prev) => ({ ...prev, presentToday: prev.presentToday + 1 }));
-      showToast(`Punch In recorded at ${nowTimeStr} (Bangalore HQ Campus - Geofence Verified)!`);
+      showToast(`Punch In recorded at ${nowTimeStr} (Geofence Verified & Stored)!`);
     } else {
       // PUNCH CHECK-OUT
       const checkOutTimeStr = nowTimeStr;
       setPunchedIn(false);
 
       if (punchCheckInId) {
-        setAttendanceRecords((prev) =>
-          prev.map((rec) =>
-            rec.id === punchCheckInId
-              ? {
-                  ...rec,
-                  lastOut: checkOutTimeStr,
-                  workHours: 'Active Session Completed',
-                }
-              : rec
-          )
-        );
+        await updateAttendanceRecord(punchCheckInId, {
+          lastOut: checkOutTimeStr,
+          workHours: 'Active Session Completed',
+        });
       }
-      showToast(`Punch Out recorded at ${checkOutTimeStr}. Daily attendance finalized.`);
+      showToast(`Punch Out recorded at ${checkOutTimeStr}. Daily attendance saved.`);
     }
   };
 
   // Submit Regularization
-  const handleSaveRegularization = (e: React.FormEvent) => {
+  const handleSaveRegularization = async (e: React.FormEvent) => {
     e.preventDefault();
     const newRegRecord: AttendanceRecordItem = {
       id: `reg-${Date.now()}`,
       employeeNumber: 'EMP-2026-001',
-      employeeName: regFormData.employeeName.split(' (')[0],
+      employeeName: regFormData.employeeName,
       date: regFormData.date,
-      firstIn: `${regFormData.requestedIn} AM`,
-      lastOut: `${regFormData.requestedOut} PM`,
-      workHours: '9h 15m (Regularized)',
+      firstIn: regFormData.requestedIn,
+      lastOut: regFormData.requestedOut,
+      workHours: '8h 30m',
       lateMinutes: 0,
-      status: 'PRESENT',
-      source: `MANUAL_REGULARIZATION (${regFormData.reason})`,
+      status: AttendanceStatus.PRESENT,
+      source: 'REGULARIZATION_APPROVED',
       geofenceVerified: true,
     };
 
-    setAttendanceRecords((prev) => [newRegRecord, ...prev]);
+    await addAttendanceRecord(newRegRecord);
     setIsRegularizeModalOpen(false);
-    showToast(`Attendance regularization for ${regFormData.date} submitted and approved!`);
+    showToast(`Regularization for ${regFormData.date} submitted and approved.`);
   };
 
   // Confirm Payroll Cutoff Lock
@@ -434,31 +368,43 @@ export const AttendanceDashboardPage: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {attendanceRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-850/40 transition-colors">
-                  <td className="py-3 px-4">
-                    <span className="font-bold text-slate-900 dark:text-slate-100 block">{r.employeeName}</span>
-                    <span className="font-mono text-[10px] text-slate-400 block">{r.employeeNumber}</span>
+              {attendanceRecords.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-12 text-center">
+                    <EmptyState
+                      icon={Clock}
+                      title="No Attendance Logs for Today"
+                      description="The daily attendance register is clean. Click 'Punch Check-In' above to record the first attendance punch."
+                    />
                   </td>
-                  <td className="py-3 px-4 text-slate-600 dark:text-slate-400 font-medium">{r.date}</td>
-                  <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">{r.firstIn}</td>
-                  <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">{r.lastOut}</td>
-                  <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{r.workHours}</td>
-                  <td className="py-3 px-4">
-                    {r.lateMinutes > 0 ? (
-                      <span className="text-amber-600 font-semibold font-mono">+{r.lateMinutes} min</span>
-                    ) : (
-                      <span className="text-emerald-600 font-semibold text-[11px]">On Time</span>
-                    )}
-                  </td>
-                  <td className="py-3 px-4">
-                    <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-400">
-                      {r.source}
-                    </span>
-                  </td>
-                  <td className="py-3 px-4">{getStatusBadge(r.status)}</td>
                 </tr>
-              ))}
+              ) : (
+                attendanceRecords.map((r) => (
+                  <tr key={r.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-850/40 transition-colors">
+                    <td className="py-3 px-4">
+                      <span className="font-bold text-slate-900 dark:text-slate-100 block">{r.employeeName}</span>
+                      <span className="font-mono text-[10px] text-slate-400 block">{r.employeeNumber}</span>
+                    </td>
+                    <td className="py-3 px-4 text-slate-600 dark:text-slate-400 font-medium">{r.date}</td>
+                    <td className="py-3 px-4 font-mono font-semibold text-slate-900 dark:text-slate-100">{r.firstIn}</td>
+                    <td className="py-3 px-4 font-mono text-slate-700 dark:text-slate-300">{r.lastOut}</td>
+                    <td className="py-3 px-4 font-medium text-slate-800 dark:text-slate-200">{r.workHours}</td>
+                    <td className="py-3 px-4">
+                      {r.lateMinutes > 0 ? (
+                        <span className="text-amber-600 font-semibold font-mono">+{r.lateMinutes} min</span>
+                      ) : (
+                        <span className="text-emerald-600 font-semibold text-[11px]">On Time</span>
+                      )}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-400">
+                        {r.source}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4">{getStatusBadge(r.status)}</td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

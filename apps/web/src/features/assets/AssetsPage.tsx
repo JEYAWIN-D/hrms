@@ -4,6 +4,8 @@ import { Card } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useEntityStorage } from '../../lib/storage';
 import {
   PackageCheck,
   Plus,
@@ -39,78 +41,12 @@ export interface AssetItem {
 }
 
 export const AssetsPage: React.FC = () => {
-  const [assets, setAssets] = useState<AssetItem[]>([
-    {
-      id: 'ast-1',
-      tag: 'AST-2024-089',
-      category: 'Laptops & Workstations',
-      name: 'Apple MacBook Pro 16" M3 Max (36GB/1TB)',
-      serial: 'C02G99887766',
-      assignedTo: 'Ananya Sharma',
-      assignedEmpId: 'EMP-2026-001',
-      status: 'ALLOCATED',
-      condition: 'Excellent',
-      purchaseDate: '2024-04-10',
-      purchaseCost: '₹ 2,85,000',
-      warrantyExpiry: '2027-04-09',
-    },
-    {
-      id: 'ast-2',
-      tag: 'AST-2024-112',
-      category: 'Peripherals & Monitors',
-      name: 'Dell UltraSharp 27" 4K USB-C Hub Monitor (U2723QE)',
-      serial: 'CN-008984-742',
-      assignedTo: 'Ananya Sharma',
-      assignedEmpId: 'EMP-2026-001',
-      status: 'ALLOCATED',
-      condition: 'Good',
-      purchaseDate: '2024-05-15',
-      purchaseCost: '₹ 56,000',
-      warrantyExpiry: '2027-05-14',
-    },
-    {
-      id: 'ast-3',
-      tag: 'AST-2025-015',
-      category: 'Mobile Handsets & Tablets',
-      name: 'Samsung Galaxy Tab S9 5G (Plant Operations)',
-      serial: 'R52W881122K',
-      assignedTo: 'Vikramaditya Rathore',
-      assignedEmpId: 'EMP-2026-002',
-      status: 'ALLOCATED',
-      condition: 'Good',
-      purchaseDate: '2025-02-18',
-      purchaseCost: '₹ 72,000',
-      warrantyExpiry: '2026-02-17',
-    },
-    {
-      id: 'ast-4',
-      tag: 'AST-2025-044',
-      category: 'Laptops & Workstations',
-      name: 'Lenovo ThinkPad X1 Carbon Gen 12 (Intel Ultra 7)',
-      serial: 'PF-442299-X1',
-      assignedTo: 'Unassigned (In IT Store)',
-      assignedEmpId: '',
-      status: 'AVAILABLE',
-      condition: 'Brand New',
-      purchaseDate: '2025-09-01',
-      purchaseCost: '₹ 1,78,000',
-      warrantyExpiry: '2028-08-31',
-    },
-    {
-      id: 'ast-5',
-      tag: 'AST-2025-061',
-      category: 'Peripherals & Monitors',
-      name: 'Poly Studio Focus 2 Wireless Headset',
-      serial: 'PL-992144',
-      assignedTo: 'Unassigned (Under Service)',
-      assignedEmpId: '',
-      status: 'MAINTENANCE',
-      condition: 'Requires Repair',
-      purchaseDate: '2024-11-12',
-      purchaseCost: '₹ 18,500',
-      warrantyExpiry: '2025-11-11',
-    },
-  ]);
+  const {
+    items: assets,
+    add: addAsset,
+    update: updateAsset,
+    remove: removeAsset,
+  } = useEntityStorage<AssetItem>('assets');
 
   // Toast notification
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -219,7 +155,7 @@ export const AssetsPage: React.FC = () => {
   };
 
   // Save Asset Form (Create / Edit)
-  const handleSaveAsset = (e: React.FormEvent) => {
+  const handleSaveAsset = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!assetForm.name.trim() || !assetForm.serial.trim()) {
       alert('Please fill in Device Name and Serial Number.');
@@ -230,26 +166,19 @@ export const AssetsPage: React.FC = () => {
     const isAllocated = !!assignedEmp;
 
     if (editingAssetId) {
-      setAssets((prev) =>
-        prev.map((item) =>
-          item.id === editingAssetId
-            ? {
-                ...item,
-                tag: assetForm.tag,
-                name: assetForm.name,
-                category: assetForm.category,
-                serial: assetForm.serial,
-                purchaseDate: assetForm.purchaseDate,
-                purchaseCost: assetForm.purchaseCost,
-                warrantyExpiry: assetForm.warrantyExpiry,
-                condition: assetForm.condition,
-                assignedTo: isAllocated ? assignedEmp.name : 'Unassigned (In IT Store)',
-                assignedEmpId: isAllocated ? assignedEmp.id : '',
-                status: isAllocated ? 'ALLOCATED' : 'AVAILABLE',
-              }
-            : item
-        )
-      );
+      await updateAsset(editingAssetId, {
+        tag: assetForm.tag,
+        name: assetForm.name,
+        category: assetForm.category,
+        serial: assetForm.serial,
+        purchaseDate: assetForm.purchaseDate,
+        purchaseCost: assetForm.purchaseCost,
+        warrantyExpiry: assetForm.warrantyExpiry,
+        condition: assetForm.condition,
+        assignedTo: isAllocated ? assignedEmp.name : 'Unassigned (In IT Store)',
+        assignedEmpId: isAllocated ? assignedEmp.id : '',
+        status: isAllocated ? 'ALLOCATED' : 'AVAILABLE',
+      });
       showToast(`Asset ${assetForm.tag} updated.`);
     } else {
       const newAsset: AssetItem = {
@@ -266,7 +195,7 @@ export const AssetsPage: React.FC = () => {
         assignedEmpId: isAllocated ? assignedEmp.id : '',
         status: isAllocated ? 'ALLOCATED' : 'AVAILABLE',
       };
-      setAssets((prev) => [newAsset, ...prev]);
+      await addAsset(newAsset);
       showToast(`Hardware asset ${newAsset.tag} registered in inventory.`);
     }
     setIsAssetModalOpen(false);
@@ -285,25 +214,18 @@ export const AssetsPage: React.FC = () => {
   };
 
   // Confirm Allocate
-  const handleConfirmAllocate = (e: React.FormEvent) => {
+  const handleConfirmAllocate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAssetForAction) return;
 
     const emp = employeeDirectory.find((e) => e.id === allocateForm.empId);
     if (!emp) return;
 
-    setAssets((prev) =>
-      prev.map((a) =>
-        a.id === selectedAssetForAction.id
-          ? {
-              ...a,
-              assignedTo: emp.name,
-              assignedEmpId: emp.id,
-              status: 'ALLOCATED',
-            }
-          : a
-      )
-    );
+    await updateAsset(selectedAssetForAction.id, {
+      assignedTo: emp.name,
+      assignedEmpId: emp.id,
+      status: 'ALLOCATED',
+    });
 
     setIsAllocateModalOpen(false);
     showToast(`Asset ${selectedAssetForAction.tag} handed over and assigned to ${emp.name}.`);
@@ -321,32 +243,25 @@ export const AssetsPage: React.FC = () => {
   };
 
   // Confirm Return
-  const handleConfirmReturn = (e: React.FormEvent) => {
+  const handleConfirmReturn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAssetForAction) return;
 
-    setAssets((prev) =>
-      prev.map((a) =>
-        a.id === selectedAssetForAction.id
-          ? {
-              ...a,
-              assignedTo: 'Unassigned (In IT Store)',
-              assignedEmpId: '',
-              status: returnForm.conditionOnReturn === 'Requires Repair' ? 'MAINTENANCE' : 'AVAILABLE',
-              condition: returnForm.conditionOnReturn,
-            }
-          : a
-      )
-    );
+    await updateAsset(selectedAssetForAction.id, {
+      assignedTo: 'Unassigned (In IT Store)',
+      assignedEmpId: '',
+      status: returnForm.conditionOnReturn === 'Requires Repair' ? 'MAINTENANCE' : 'AVAILABLE',
+      condition: returnForm.conditionOnReturn,
+    });
 
     setIsReturnModalOpen(false);
     showToast(`Asset ${selectedAssetForAction.tag} returned to inventory pool.`);
   };
 
   // Delete Asset
-  const handleDeleteAsset = (id: string, tag: string) => {
+  const handleDeleteAsset = async (id: string, tag: string) => {
     if (confirm(`Are you sure you want to delete asset "${tag}" from the inventory register?`)) {
-      setAssets((prev) => prev.filter((a) => a.id !== id));
+      await removeAsset(id);
       showToast(`Asset ${tag} removed from ledger.`);
     }
   };
@@ -531,8 +446,14 @@ export const AssetsPage: React.FC = () => {
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
               {filteredAssets.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-slate-500">
-                    No hardware assets match your filter criteria.
+                  <td colSpan={8} className="py-12 text-center">
+                    <EmptyState
+                      icon={Laptop}
+                      title="No Hardware Assets in Inventory"
+                      description="The asset inventory database is clean and empty. Register laptops, monitors, or test devices."
+                      actionLabel="+ Add Hardware Asset"
+                      onAction={handleOpenAddAsset}
+                    />
                   </td>
                 </tr>
               ) : (

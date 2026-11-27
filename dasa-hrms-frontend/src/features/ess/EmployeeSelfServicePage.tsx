@@ -33,7 +33,7 @@ export const EmployeeSelfServicePage: React.FC = () => {
           <div>
             <h2 className="text-xl font-bold">Welcome back, {user?.firstName || 'Colleague'}!</h2>
             <p className="text-xs text-slate-300 mt-1">
-              You have 1 pending leave approval and your October 2026 payslip is ready for download.
+              Your workspace is up to date with zero pending requests.
             </p>
           </div>
           <div className="flex gap-2">
@@ -53,7 +53,7 @@ export const EmployeeSelfServicePage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Attendance Punch</p>
-              <p className="text-[11px] text-slate-400">09:05 AM In today</p>
+              <p className="text-[11px] text-slate-400">Not punched in</p>
             </div>
           </div>
         </Card>
@@ -65,7 +65,7 @@ export const EmployeeSelfServicePage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Leave Balance</p>
-              <p className="text-[11px] text-slate-400">14 Days PL Available</p>
+              <p className="text-[11px] text-slate-400">0 Days Available</p>
             </div>
           </div>
         </Card>
@@ -77,7 +77,7 @@ export const EmployeeSelfServicePage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100">Latest Salary</p>
-              <p className="text-[11px] text-slate-400">Disbursed on 31 Oct</p>
+              <p className="text-[11px] text-slate-400">No payslips published</p>
             </div>
           </div>
         </Card>
@@ -101,21 +101,8 @@ export const EmployeeSelfServicePage: React.FC = () => {
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">
             Assigned Company Assets
           </h3>
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Apple MacBook Pro 16" M3 Max</p>
-                <p className="text-[11px] text-slate-400 font-mono">Tag: AST-2024-089 • S/N: C02G99887766</p>
-              </div>
-              <Badge variant="success">Allocated</Badge>
-            </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Dell UltraSharp 27" 4K Monitor</p>
-                <p className="text-[11px] text-slate-400 font-mono">Tag: AST-2024-112 • S/N: CN-00898</p>
-              </div>
-              <Badge variant="success">Allocated</Badge>
-            </div>
+          <div className="p-6 text-center text-slate-400 text-xs">
+            <p>No company hardware assets currently assigned to your custody.</p>
           </div>
         </Card>
 
@@ -123,21 +110,8 @@ export const EmployeeSelfServicePage: React.FC = () => {
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mb-4 pb-2 border-b border-slate-100 dark:border-slate-800">
             Recent Expense & Travel Claims
           </h3>
-          <div className="space-y-3 text-xs">
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Customer On-Site Workshop Travel</p>
-                <p className="text-[11px] text-slate-400">Claim #CLM-2026-042 • ₹ 12,450</p>
-              </div>
-              <Badge variant="success">Reimbursed</Badge>
-            </div>
-            <div className="p-3 bg-slate-50 dark:bg-slate-850 rounded-lg flex items-center justify-between">
-              <div>
-                <p className="font-semibold text-slate-800 dark:text-slate-200">Broadband & Remote Work Allowance</p>
-                <p className="text-[11px] text-slate-400">Claim #CLM-2026-055 • ₹ 2,000</p>
-              </div>
-              <Badge variant="warning">Under Review</Badge>
-            </div>
+          <div className="p-6 text-center text-slate-400 text-xs">
+            <p>No expense or travel claims submitted yet.</p>
           </div>
         </Card>
       </div>
